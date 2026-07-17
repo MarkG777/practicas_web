@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - Gestion de Usuarios</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="nav-brand">
+      <span class="nav-logo">🔐</span>
+      <span>Gestion de Usuarios</span>
+    </div>
+    <div class="nav-user">
+      <span id="navUserName"></span>
+      <span id="navUserRole" class="badge-role"></span>
+      <button id="logoutBtn" class="btn btn-sm btn-danger">Cerrar Sesion</button>
+    </div>
+  </nav>
+
+  <!-- SIDEBAR + CONTENT -->
+  <div class="layout">
+    <aside class="sidebar" id="sidebar">
+      <a href="#" class="sidebar-item active" data-view="inicio">
+        <span>🏠</span> Inicio
+      </a>
+      <a href="#" class="sidebar-item" data-view="perfil">
+        <span>👤</span> Mi Perfil
+      </a>
+      <a href="#" class="sidebar-item" data-view="actividades">
+        <span>📝</span> Actividades
+      </a>
+      <a href="#" class="sidebar-item admin-only" data-view="usuarios" hidden>
+        <span>👥</span> Usuarios
+      </a>
+      <a href="#" class="sidebar-item admin-only" data-view="roles" hidden>
+        <span>🎭</span> Roles y Permisos
+      </a>
+      <a href="#" class="sidebar-item admin-only" data-view="bitacora" hidden>
+        <span>📋</span> Bitacora
+      </a>
+    </aside>
+
+    <main class="content">
+      <!-- VISTA: INICIO -->
+      <section id="view-inicio" class="view active">
+        <h1 class="page-title">Panel de Control</h1>
+        <p class="page-subtitle">Bienvenido al sistema de gestion de usuarios</p>
+        <div class="stats-grid" id="statsGrid"></div>
+      </section>
+
+      <!-- VISTA: PERFIL -->
+      <section id="view-perfil" class="view">
+        <h1 class="page-title">Mi Perfil</h1>
+        <div class="card">
+          <h2>Datos Personales</h2>
+          <form id="perfilForm" class="form">
+            <input type="hidden" name="_csrf" id="csrfPerfil">
+            <div class="form-group">
+              <label>Usuario</label>
+              <input type="text" id="perfilUsername" disabled>
+            </div>
+            <div class="form-group">
+              <label>Nombre completo</label>
+              <input type="text" id="perfilNombre" required>
+            </div>
+            <div class="form-group">
+              <label>Email</label>
+              <input type="email" id="perfilEmail" required>
+            </div>
+            <div class="form-group">
+              <label>Rol</label>
+              <input type="text" id="perfilRol" disabled>
+            </div>
+            <button type="submit" class="btn btn-primary">Guardar Cambios</button>
+          </form>
+        </div>
+        <div class="card">
+          <h2>Cambiar Contraseña</h2>
+          <form id="passwordForm" class="form">
+            <input type="hidden" name="_csrf" id="csrfPassword">
+            <div class="form-group">
+              <label>Contraseña actual</label>
+              <input type="password" id="passActual" required>
+            </div>
+            <div class="form-group">
+              <label>Nueva contraseña</label>
+              <input type="password" id="passNueva" required>
+              <small>Minimo 8 caracteres, una mayuscula, una minuscula, un numero y un caracter especial.</small>
+            </div>
+            <div class="form-group">
+              <label>Confirmar contraseña</label>
+              <input type="password" id="passConfirmar" required>
+            </div>
+            <button type="submit" class="btn btn-primary">Cambiar Contraseña</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- VISTA: ACTIVIDADES -->
+      <section id="view-actividades" class="view">
+        <h1 class="page-title">Actividades</h1>
+        <div class="card">
+          <div class="card-header">
+            <h2>Crear Actividad</h2>
+          </div>
+          <form id="actividadForm" class="form">
+            <input type="hidden" name="_csrf" id="csrfActividad">
+            <div class="form-group">
+              <label>Titulo</label>
+              <input type="text" id="actTitulo" required placeholder="Minimo 3 caracteres">
+            </div>
+            <div class="form-group">
+              <label>Descripcion (opcional)</label>
+              <textarea id="actDescripcion" rows="2" placeholder="Breve descripcion de la actividad"></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">Agregar Actividad</button>
+          </form>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <h2>Lista de Actividades</h2>
+            <button class="btn btn-sm btn-secondary" onclick="loadActividades()">Actualizar</button>
+          </div>
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>ID</th><th>Titulo</th><th>Descripcion</th>
+                  <th>Creado por</th><th>Fecha</th><th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="actividadesTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VISTA: USUARIOS -->
+      <section id="view-usuarios" class="view admin-only" hidden>
+        <h1 class="page-title">Administracion de Usuarios</h1>
+        <div class="card">
+          <div class="card-header">
+            <h2>Lista de Usuarios</h2>
+            <button class="btn btn-primary" onclick="openUserModal()">+ Nuevo Usuario</button>
+          </div>
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>ID</th><th>Usuario</th><th>Nombre</th><th>Email</th>
+                  <th>Rol</th><th>Estado</th><th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="usersTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VISTA: ROLES -->
+      <section id="view-roles" class="view admin-only" hidden>
+        <h1 class="page-title">Gestion de Roles y Permisos</h1>
+        <div id="rolesContainer"></div>
+      </section>
+
+      <!-- VISTA: BITACORA -->
+      <section id="view-bitacora" class="view admin-only" hidden>
+        <h1 class="page-title">Bitacora de Auditoria</h1>
+        <div class="card">
+          <div class="card-header">
+            <h2>Historial de Accesos y Acciones</h2>
+            <button class="btn btn-sm btn-secondary" onclick="loadBitacora()">Actualizar</button>
+          </div>
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>ID</th><th>Usuario</th><th>Accion</th><th>IP</th>
+                  <th>Fecha</th><th>Hora</th><th>Detalle</th>
+                </tr>
+              </thead>
+              <tbody id="bitacoraTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL: USUARIO -->
+  <div id="userModal" class="modal" hidden>
+    <div class="modal-overlay" onclick="closeUserModal()"></div>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="userModalTitle">Nuevo Usuario</h2>
+        <button class="modal-close" onclick="closeUserModal()">&times;</button>
+      </div>
+      <form id="userForm" class="form">
+        <input type="hidden" name="_csrf" id="csrfUser">
+        <input type="hidden" id="userId">
+        <div class="form-group">
+          <label>Usuario</label>
+          <input type="text" id="userUsername" required>
+        </div>
+        <div class="form-group" id="passwordField">
+          <label>Contraseña</label>
+          <input type="password" id="userPassword">
+          <small>Minimo 8 caracteres, una mayuscula, una minuscula, un numero y un caracter especial.</small>
+        </div>
+        <div class="form-group">
+          <label>Nombre completo</label>
+          <input type="text" id="userNombre" required>
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="userEmail" required>
+        </div>
+        <div class="form-group">
+          <label>Rol</label>
+          <select id="userRol" required></select>
+        </div>
+        <div id="userModalError" class="alert alert-error" hidden></div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" onclick="closeUserModal()">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: CAMBIAR PASSWORD (admin) -->
+  <div id="passwordModal" class="modal" hidden>
+    <div class="modal-overlay" onclick="closePasswordModal()"></div>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Cambiar Contraseña</h2>
+        <button class="modal-close" onclick="closePasswordModal()">&times;</button>
+      </div>
+      <form id="adminPasswordForm" class="form">
+        <input type="hidden" name="_csrf" id="csrfAdminPass">
+        <input type="hidden" id="passModalUserId">
+        <p>Cambiando contraseña de: <strong id="passModalUsername"></strong></p>
+        <div class="form-group">
+          <label>Nueva contraseña</label>
+          <input type="password" id="passModalNueva" required>
+          <small>Minimo 8 caracteres, una mayuscula, una minuscula, un numero y un caracter especial.</small>
+        </div>
+        <div id="passModalError" class="alert alert-error" hidden></div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" onclick="closePasswordModal()">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Cambiar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="/js/app.js"></script>
+</body>
+</html>

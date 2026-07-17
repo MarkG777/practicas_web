@@ -1,0 +1,19 @@
+{
+  "name": "gestion-usuarios",
+  "version": "1.0.0",
+  "description": "Modulo administrativo de gestion de usuarios con seguridad - Practicas 11 y 12",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "db:init": "node scripts/init-db.js"
+  },
+  "dependencies": {
+    "bcrypt": "^5.1.1",
+    "connect-pg-simple": "^10.0.0",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.0",
+    "express-session": "^1.18.1",
+    "pg": "^8.13.0"
+  }
+}
